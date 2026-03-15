@@ -106,6 +106,35 @@ books = client.get_order_books([BookParams(token_id=token_id)])
 print(mid, price, book.market, len(books))
 ```
 
+
+### Real-time macro monitoring (research only)
+
+If you want to monitor market-wide liquidity/price health and scan for potential binary mispricing opportunities without placing trades, use:
+
+```bash
+python examples/realtime_arb_overview.py   --interval 10   --pages 5   --max-markets 300   --depth-levels 5   --fee-buffer 0.02   --price-sum-threshold 0.98   --oracle-file ./oracle_feed.json   --oracle-basis-threshold 0.02   --reward-pool-daily-usd 25000   --hours 48   --output-dir data/realtime_monitor
+```
+
+This script is designed for stable 48-hour research runs and includes:
+- **Orderbook pressure / imbalance** (top N bid vs ask depth)
+- **Binary mispricing scan** (`YES ask + NO ask` filters)
+- **Oracle vs market basis gap** (optional external feed)
+- **Estimated LP APY** (reward pool + fee/slippage assumptions)
+- **Sleeping giant alert** (5-minute volume spike vs 24h 5-minute baseline)
+- JSONL outputs (`cycle_summary`, `opportunity_events`, `opportunity_snapshot`, `errors`)
+
+`--oracle-file` format example:
+
+```json
+{
+  "token_prices": {"<token_id>": 0.5123},
+  "condition_prices": {"<condition_id>": 0.4877}
+}
+```
+
+> Monitoring only: it does **not** submit or cancel orders.
+> Heuristics are intentionally conservative/noisy; do not auto-trade from raw signals.
+
 ### Place a market order (buy by $ amount)
 
 **Note**: EOA/MetaMask users must set token allowances before trading. See [Token Allowances section](#important-token-allowances-for-metamaskeoa-users) below.
